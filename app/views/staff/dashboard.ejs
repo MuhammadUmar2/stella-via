@@ -1,0 +1,74 @@
+<%- include('../partials/head') %>
+
+<section class="intro">
+  <h1>Dashboard</h1>
+  <p><%= inHouse.length %> guests in the hotel and <%= arrivals.length %> upcoming arrivals.</p>
+</section>
+
+<div class="tiles">
+  <a class="tile" href="/staff/rooms"><span class="n"><%= counts.available %></span><span>Rooms available</span></a>
+  <a class="tile" href="/staff/rooms"><span class="n"><%= counts.occupied %></span><span>Rooms occupied</span></a>
+  <a class="tile" href="/staff/rooms"><span class="n"><%= counts.maintenance %></span><span>Under maintenance</span></a>
+  <div class="tile"><span class="n"><%= inHouse.length %></span><span>Guests checked in</span></div>
+</div>
+
+<section class="panel">
+  <h2>In the hotel now</h2>
+  <% if (inHouse.length === 0) { %><p class="muted">No guests are checked in.</p><% } else { %>
+  <table class="list">
+    <thead><tr><th>Room</th><th>Guest</th><th>Phone</th><th>Stay</th><th></th></tr></thead>
+    <tbody>
+    <% inHouse.forEach(g => { %>
+      <tr>
+        <td><strong><%= g.room_number %></strong> <span class="muted"><%= g.type_name %></span></td>
+        <td><%= g.full_name %></td>
+        <td><%= g.phone %></td>
+        <td><%= fmtDate(g.checkin_date) %> to <%= fmtDate(g.checkout_date) %></td>
+        <td class="go"><a href="/staff/bookings/<%= g.booking_id %>">Open</a></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+  <% } %>
+</section>
+
+<section class="panel">
+  <h2>Upcoming arrivals</h2>
+  <% if (arrivals.length === 0) { %><p class="muted">No reserved bookings.</p><% } else { %>
+  <table class="list">
+    <thead><tr><th>Check-in</th><th>Guest</th><th>Room</th><th>Check-out</th><th></th></tr></thead>
+    <tbody>
+    <% arrivals.forEach(b => { %>
+      <tr>
+        <td><%= fmtDate(b.checkin_date) %></td>
+        <td><%= b.full_name %></td>
+        <td><strong><%= b.room_number %></strong> <span class="muted"><%= b.type_name %></span></td>
+        <td><%= fmtDate(b.checkout_date) %></td>
+        <td class="go"><a href="/staff/bookings/<%= b.booking_id %>">Open</a></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+  <% } %>
+</section>
+
+<section class="panel">
+  <h2>Recently closed</h2>
+  <table class="list">
+    <thead><tr><th>Booking</th><th>Guest</th><th>Room</th><th>Stay</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    <% recent.forEach(b => { %>
+      <tr>
+        <td>#<%= b.booking_id %></td>
+        <td><%= b.full_name %></td>
+        <td><%= b.room_number %></td>
+        <td><%= fmtDate(b.checkin_date) %> to <%= fmtDate(b.checkout_date) %></td>
+        <td><span class="pill <%= b.status %>"><%= statusLabel(b.status) %></span></td>
+        <td class="go"><a href="/staff/bookings/<%= b.booking_id %>">Open</a></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+</section>
+
+<%- include('../partials/foot') %>

@@ -1,0 +1,81 @@
+<%- include('../partials/head') %>
+<% const b = booking; const open = ['reserved', 'checked_in'].includes(b.status); %>
+
+<p class="back"><a href="/staff">← Dashboard</a></p>
+
+<section class="booking-title">
+  <div>
+    <h1><%= b.full_name %></h1>
+    <p class="muted">Booking #<%= b.booking_id %> · <%= b.type_name %>, room <%= b.room_number %> · <%= fmtDate(b.checkin_date) %> to <%= fmtDate(b.checkout_date) %> (<%= b.nights %> <%= b.nights === 1 ? 'night' : 'nights' %>)</p>
+    <p class="muted"><%= b.phone %> · <%= b.email %> · Handled by <%= b.staff_name || 'online booking' %></p>
+  </div>
+  <div class="actions">
+    <span class="pill <%= b.status %>"><%= statusLabel(b.status) %></span>
+    <% if (b.status === 'reserved') { %>
+      <form method="post" action="/staff/bookings/<%= b.booking_id %>/checkin"><button class="btn">Check in</button></form>
+    <% } else if (b.status === 'checked_in') { %>
+      <form method="post" action="/staff/bookings/<%= b.booking_id %>/checkout"><button class="btn">Check out</button></form>
+    <% } %>
+  </div>
+</section>
+
+<div class="desk">
+  <section class="panel">
+    <h2>Bill</h2>
+    <table class="bill">
+      <tr><td>Room: <%= b.nights %> × <%= money(b.price_per_night) %></td><td><%= money(b.room_charges) %></td></tr>
+      <% services.forEach(s => { %>
+        <tr><td><%= s.service_name %> × <%= s.quantity %></td><td><%= money(s.line_total) %></td></tr>
+      <% }) %>
+      <tr class="sum"><td>Total</td><td><%= money(total) %></td></tr>
+      <% payments.forEach(p => { %>
+        <tr class="paid-line"><td>Paid by <%= p.method %>, <%= fmtDate(p.paid_on.slice(0, 10)) %></td><td>− <%= money(p.amount) %></td></tr>
+      <% }) %>
+      <% if (b.status === 'cancelled') { %>
+        <tr class="due"><td>Cancelled</td><td></td></tr>
+      <% } else { %>
+        <tr class="due <%= balance > 0 ? 'owing' : 'clear' %>"><td><%= balance > 0 ? 'Balance due' : 'Paid in full' %></td><td><%= money(balance) %></td></tr>
+      <% } %>
+    </table>
+  </section>
+
+  <div class="side">
+    <% if (open) { %>
+    <section class="panel">
+      <h2>Add a service</h2>
+      <form method="post" action="/staff/bookings/<%= b.booking_id %>/services" class="row-form">
+        <label>Service
+          <select name="service_id" required>
+            <% serviceList.forEach(s => { %><option value="<%= s.service_id %>"><%= s.service_name %> (<%= money(s.price) %>)</option><% }) %>
+          </select>
+        </label>
+        <label class="qty">Qty
+          <input type="number" name="quantity" value="1" min="1" required>
+        </label>
+        <button class="btn">Add</button>
+      </form>
+    </section>
+    <% } %>
+
+    <% if (b.status !== 'cancelled' && balance > 0) { %>
+    <section class="panel">
+      <h2>Record a payment</h2>
+      <form method="post" action="/staff/bookings/<%= b.booking_id %>/payments" class="row-form">
+        <label>Amount (Rs)
+          <input type="number" name="amount" min="1" max="<%= balance %>" step="1" value="<%= balance %>" required>
+        </label>
+        <label>Method
+          <select name="method"><option value="cash">Cash</option><option value="card">Card</option></select>
+        </label>
+        <button class="btn">Record</button>
+      </form>
+    </section>
+    <% } %>
+
+    <% if (!open && b.status !== 'cancelled' && balance <= 0) { %>
+      <p class="muted">This stay is closed and fully paid.</p>
+    <% } %>
+  </div>
+</div>
+
+<%- include('../partials/foot') %>

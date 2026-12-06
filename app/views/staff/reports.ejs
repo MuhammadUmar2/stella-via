@@ -1,0 +1,69 @@
+<%- include('../partials/head') %>
+<% const pct = (v, list, key) => Math.round(100 * Number(v) / Math.max(...list.map(x => Number(x[key])), 1)); %>
+
+<section class="intro">
+  <h1>Reports</h1>
+  <p>Live figures from the database. Room revenue excludes cancelled bookings.</p>
+</section>
+
+<div class="reports">
+  <section class="panel">
+    <h2>Money received by month</h2>
+    <table class="list num">
+      <thead><tr><th>Month</th><th>Payments</th><th>Received</th></tr></thead>
+      <tbody>
+      <% monthly.forEach(m => { %>
+        <tr><td><%= m.month %></td><td><%= m.payments %></td><td><%= money(m.revenue) %></td></tr>
+      <% }) %>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="panel">
+    <h2>Payments by method</h2>
+    <table class="list num">
+      <thead><tr><th>Method</th><th>Payments</th><th>Received</th></tr></thead>
+      <tbody>
+      <% methods.forEach(m => { %>
+        <tr><td><%= statusLabel(m.method) %></td><td><%= m.payments %></td><td><%= money(m.total) %></td></tr>
+      <% }) %>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="panel">
+    <h2>Room revenue by type</h2>
+    <% byType.forEach(t => { %>
+      <div class="bar-row">
+        <span class="label"><%= t.type_name %> <span class="muted">· <%= t.bookings %> bookings</span></span>
+        <span class="bar"><i style="width: <%= pct(t.revenue, byType, 'revenue') %>%"></i></span>
+        <span class="val"><%= money(t.revenue) %></span>
+      </div>
+    <% }) %>
+  </section>
+
+  <section class="panel">
+    <h2>Service income</h2>
+    <% services.forEach(s => { %>
+      <div class="bar-row">
+        <span class="label"><%= s.service_name %> <span class="muted">· used <%= s.times_used %>×</span></span>
+        <span class="bar"><i style="width: <%= pct(s.income, services, 'income') %>%"></i></span>
+        <span class="val"><%= money(s.income) %></span>
+      </div>
+    <% }) %>
+  </section>
+
+  <section class="panel wide">
+    <h2>Bookings handled by staff</h2>
+    <table class="list num">
+      <thead><tr><th>Staff member</th><th>Department</th><th>Bookings</th></tr></thead>
+      <tbody>
+      <% staffPerf.forEach(s => { %>
+        <tr><td><%= s.full_name %></td><td><%= s.dept_name %></td><td><%= s.bookings %></td></tr>
+      <% }) %>
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<%- include('../partials/foot') %>

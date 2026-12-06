@@ -1,0 +1,25 @@
+<%- include('../partials/head') %>
+
+<section class="card form-card">
+  <h1>Staff log in</h1>
+  <p class="muted">For hotel staff only.</p>
+
+  <% if (error) { %><p class="alert"><%= error %></p><% } %>
+
+  <form method="post" action="/staff/login" class="stack">
+    <label>Your name
+      <select name="staff_id" required>
+        <option value="">Choose…</option>
+        <% staff.forEach(s => { %>
+          <option value="<%= s.staff_id %>" <%= String(chosen) === String(s.staff_id) ? 'selected' : '' %>><%= s.full_name %> · <%= s.role %> (<%= s.dept_name %>)</option>
+        <% }) %>
+      </select>
+    </label>
+    <label>Staff passcode
+      <input type="password" name="passcode" required autocomplete="current-password">
+    </label>
+    <button class="btn wide">Log in</button>
+  </form>
+</section>
+
+<%- include('../partials/foot') %>

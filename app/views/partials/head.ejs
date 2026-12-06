@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> · Stella Via</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<% const staffArea = path.startsWith('/staff'); %>
+<body class="<%= staffArea ? 'staff-area' : '' %>">
+  <header class="site-header">
+    <a class="brand" href="<%= staffArea ? '/staff' : '/' %>">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="none" stroke="currentColor" stroke-width="1"/><path d="M20 6 L23.4 16.6 L34 20 L23.4 23.4 L20 34 L16.6 23.4 L6 20 L16.6 16.6 Z" fill="currentColor"/></svg>
+      <span>Stella <em>Via</em></span>
+      <% if (staffArea) { %><b class="staff-tag">Staff</b><% } %>
+    </a>
+    <nav>
+      <% if (staffArea) { %>
+        <% if (staff) { %>
+          <a href="/staff" class="<%= path === '/staff' ? 'on' : '' %>">Dashboard</a>
+          <a href="/staff/rooms" class="<%= path === '/staff/rooms' ? 'on' : '' %>">Rooms</a>
+          <a href="/staff/reports" class="<%= path === '/staff/reports' ? 'on' : '' %>">Reports</a>
+          <span class="hello"><%= staff.name %> · <%= staff.role %></span>
+          <form method="post" action="/staff/logout"><button class="link">Log out</button></form>
+        <% } else { %>
+          <a href="/">Guest site</a>
+        <% } %>
+      <% } else { %>
+        <a href="/" class="<%= path === '/' ? 'on' : '' %>">Rooms</a>
+        <% if (guest) { %>
+          <a href="/my-bookings" class="<%= path === '/my-bookings' ? 'on' : '' %>">My bookings</a>
+          <span class="hello">Hi, <%= guest.name.split(' ')[0] %></span>
+          <form method="post" action="/logout"><button class="link">Log out</button></form>
+        <% } else { %>
+          <a href="/login" class="<%= path === '/login' ? 'on' : '' %>">Log in</a>
+          <a href="/signup" class="btn small">Sign up</a>
+        <% } %>
+      <% } %>
+    </nav>
+  </header>
+  <main>
+  <% if (flash) { %>
+    <p class="flash <%= flash.type %>"><%= flash.msg %></p>
+  <% } %>

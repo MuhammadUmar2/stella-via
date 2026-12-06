@@ -1,0 +1,41 @@
+<%- include('partials/head') %>
+
+<section class="intro">
+  <h1>My bookings</h1>
+  <p><%= bookings.length %> <%= bookings.length === 1 ? 'booking' : 'bookings' %>, newest first.</p>
+</section>
+
+<% if (bookings.length === 0) { %>
+  <p class="empty">You have no bookings yet. <a href="/">Browse rooms</a></p>
+<% } %>
+
+<div class="bookings">
+  <% bookings.forEach(b => { %>
+    <article class="booking">
+      <div class="booking-head">
+        <div>
+          <h2><%= b.type_name %> · Room <%= b.room_number %></h2>
+          <p class="muted"><%= fmtDate(b.checkin_date) %> to <%= fmtDate(b.checkout_date) %> · <%= b.nights %> <%= b.nights === 1 ? 'night' : 'nights' %> · Booking #<%= b.booking_id %></p>
+        </div>
+        <span class="pill <%= b.status %>"><%= statusLabel(b.status) %></span>
+      </div>
+
+      <% if (b.status !== 'cancelled') { %>
+        <table class="bill">
+          <tr><td>Room charges</td><td><%= money(b.room_charges) %></td></tr>
+          <tr><td>Services</td><td><%= money(b.service_charges) %></td></tr>
+          <tr class="sum"><td>Total</td><td><%= money(b.total) %></td></tr>
+          <tr><td>Paid</td><td><%= money(b.paid) %></td></tr>
+          <tr class="due <%= b.balance > 0 ? 'owing' : 'clear' %>">
+            <td><%= b.balance > 0 ? 'Balance due' : 'Paid in full' %></td>
+            <td><%= money(b.balance) %></td>
+          </tr>
+        </table>
+      <% } else { %>
+        <p class="muted">This booking was cancelled.</p>
+      <% } %>
+    </article>
+  <% }) %>
+</div>
+
+<%- include('partials/foot') %>

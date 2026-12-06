@@ -1,0 +1,21 @@
+<%- include('partials/head') %>
+
+<section class="card form-card">
+  <h1>Welcome back</h1>
+  <p class="muted">Log in to see your bookings and bills.</p>
+
+  <% if (error) { %><p class="alert"><%= error %></p><% } %>
+
+  <form method="post" action="/login" class="stack">
+    <label>Email
+      <input type="email" name="email" value="<%= email %>" required autocomplete="email">
+    </label>
+    <label>Password
+      <input type="password" name="password" required autocomplete="current-password">
+    </label>
+    <button class="btn wide">Log in</button>
+  </form>
+  <p class="switch">New to Stella Via? <a href="/signup">Create an account</a></p>
+</section>
+
+<%- include('partials/foot') %>

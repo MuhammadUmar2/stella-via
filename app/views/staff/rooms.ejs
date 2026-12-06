@@ -1,0 +1,38 @@
+<%- include('../partials/head') %>
+
+<section class="intro">
+  <h1>Rooms</h1>
+  <p>Mark a room for maintenance or back to available. Occupied rooms change status at check-in and check-out.</p>
+</section>
+
+<section class="panel">
+  <table class="list">
+    <thead><tr><th>Room</th><th>Type</th><th>Price / night</th><th>Status</th><th>Guest</th><th>Change status</th></tr></thead>
+    <tbody>
+    <% rooms.forEach(r => { %>
+      <tr>
+        <td><strong><%= r.room_number %></strong></td>
+        <td><%= r.type_name %></td>
+        <td><%= money(r.price_per_night) %></td>
+        <td><span class="pill <%= r.status %>"><%= statusLabel(r.status) %></span></td>
+        <td><%= r.current_guest || '' %></td>
+        <td>
+          <% if (r.current_guest) { %>
+            <span class="muted">At checkout</span>
+          <% } else { %>
+            <form method="post" action="/staff/rooms/<%= r.room_id %>/status" class="inline">
+              <select name="status" aria-label="New status for room <%= r.room_number %>">
+                <option value="available" <%= r.status === 'available' ? 'selected' : '' %>>Available</option>
+                <option value="maintenance" <%= r.status === 'maintenance' ? 'selected' : '' %>>Maintenance</option>
+              </select>
+              <button class="btn small">Save</button>
+            </form>
+          <% } %>
+        </td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+</section>
+
+<%- include('../partials/foot') %>

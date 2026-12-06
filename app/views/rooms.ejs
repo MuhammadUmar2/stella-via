@@ -1,0 +1,70 @@
+<%- include('partials/head') %>
+
+<section class="intro">
+  <h1>Find your room</h1>
+  <p>Pick your dates to see which rooms are free for your whole stay.</p>
+</section>
+
+<form class="search" method="get" action="/">
+  <label>Check-in
+    <input type="date" name="checkin" value="<%= form.checkin %>" required>
+  </label>
+  <label>Check-out
+    <input type="date" name="checkout" value="<%= form.checkout %>" required>
+  </label>
+  <label>Guests
+    <select name="guests">
+      <% for (let n = 1; n <= 4; n++) { %>
+        <option value="<%= n %>" <%= form.guests === n ? 'selected' : '' %>><%= n %></option>
+      <% } %>
+    </select>
+  </label>
+  <button class="btn">Search</button>
+  <% if (searching || error) { %><a class="clear" href="/">Show all rooms</a><% } %>
+</form>
+
+<% if (error) { %>
+  <p class="alert"><%= error %></p>
+<% } %>
+
+<p class="result-line">
+  <% if (searching) { %>
+    <strong><%= rooms.length %> <%= rooms.length === 1 ? 'room is' : 'rooms are' %> free</strong>
+    from <%= fmtDate(form.checkin) %> to <%= fmtDate(form.checkout) %> · <%= nights %> <%= nights === 1 ? 'night' : 'nights' %> · <%= form.guests %> <%= form.guests === 1 ? 'guest' : 'guests' %>
+  <% } else { %>
+    <strong>All <%= rooms.length %> rooms</strong>, cheapest first
+  <% } %>
+</p>
+
+<% if (rooms.length === 0) { %>
+  <p class="empty">No rooms are free for those dates. Try different dates or fewer guests.</p>
+<% } %>
+
+<div class="rooms">
+  <% rooms.forEach(r => { %>
+    <article class="room">
+      <div class="room-top">
+        <div>
+          <h2><%= r.type_name %></h2>
+          <p class="muted">Room <%= r.room_number %> · up to <%= r.capacity %> guests</p>
+        </div>
+        <% if (!searching) { %>
+          <span class="pill <%= r.status %>"><%= statusLabel(r.status) %></span>
+        <% } %>
+      </div>
+      <% if (r.amenities) { %>
+        <ul class="amenities">
+          <% r.amenities.split(', ').forEach(a => { %><li><%= a %></li><% }) %>
+        </ul>
+      <% } %>
+      <div class="price">
+        <span><strong><%= money(r.price_per_night) %></strong> / night</span>
+        <% if (searching) { %>
+          <span class="total"><%= money(r.price_per_night * nights) %> for <%= nights %> <%= nights === 1 ? 'night' : 'nights' %></span>
+        <% } %>
+      </div>
+    </article>
+  <% }) %>
+</div>
+
+<%- include('partials/foot') %>
